@@ -1,184 +1,41 @@
-
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { AdminShell, PageHeading, StatusBadge, money } from "@/components/admin-shell";
+import { CopyButton } from "@/components/copy-button";
+import { customerLabel, customerLookup } from "@/lib/order-customers";
 
-type Props = {
-  searchParams: Promise<{ created?: string }>;
-};
-
-export default async function OrdersPage({
-  searchParams,
-}: Props) {
+type Props = { searchParams: Promise<{ created?: string }> };
+export default async function OrdersPage({ searchParams }: Props) {
   const supabase = await createClient();
-
-  const { data: userData } =
-    await supabase.auth.getUser();
-
-  if (!userData.user) {
-    redirect("/login");
-  }
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", userData.user.id)
-    .maybeSingle();
-
-  if (
-    !profile ||
-    !["admin", "staff"].includes(profile.role)
-  ) {
-    redirect("/unauthorized");
-  }
-
-  const { data: orders, error } = await supabase
-    .from("orders")
-    .select(`
-      id,
-      order_number,
-      tracking_code,
-      status,
-      order_date,
-      due_date,
-      total_amount,
-      customers (
-        full_name,
-        phone
-      )
-    `)
-    .order("created_at", { ascending: false })
-    .limit(100);
-
+  const { data: userData } = await supabase.auth.getUser();
+  if (!userData.user) redirect("/login");
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", userData.user.id).maybeSingle();
+  if (!profile || !["admin", "staff"].includes(profile.role)) redirect("/unauthorized");
+  const { data: orders, error } = await supabase.from("orders").select("id, customer_id, order_number, tracking_code, status, order_date, due_date, total_amount").order("created_at", { ascending: false }).limit(100);
+  const customerIds = [...new Set((orders ?? []).map(order => order.customer_id).filter((id): id is string => Boolean(id)))];
+  const { data: customers, error: customersError } = customerIds.length
+    ? await supabase.from("customers").select("id, full_name, phone").in("id", customerIds)
+    : { data: [], error: null };
+  if (customersError) console.error("CUSTOMERS LOOKUP ERROR:", customersError.message);
+  const customersById = customerLookup(customers ?? []);
   const { created } = await searchParams;
-
-  if (error) {
-    console.error("ORDERS ERROR:", error.message);
-  }
-
-  return (
-    <main className="min-h-screen bg-slate-100 p-5">
-      <div className="mx-auto max-w-6xl">
-
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <Link
-              href="/dashboard"
-              className="text-blue-700 hover:underline"
-            >
-              ← Dashboard
-            </Link>
-
-            <h1 className="mt-3 text-3xl font-bold text-slate-900">
-              All Orders
-            </h1>
-            <p className="text-slate-500">
-              Manage and monitor sublimation orders
-            </p>
-          </div>
-
-          <Link
-            href="/orders/new"
-            className="rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800"
-          >
-            + New Order
-          </Link>
-        </div>
-
-        {created === "1" && (
-          <div
-            role="status"
-            className="mb-5 rounded-lg border border-green-200 bg-green-50 p-4 text-green-800"
-          >
-            Order successfully created!
-          </div>
-        )}
-
-        {error && (
-          <div
-            role="alert"
-            className="mb-5 rounded-lg bg-red-50 p-4 text-red-700"
-          >
-            Unable to load orders. Check your terminal.
-          </div>
-        )}
-
-        <div className="overflow-x-auto rounded-xl bg-white shadow-sm">
-          <table className="w-full min-w-[900px] text-left text-sm">
-            <thead className="bg-slate-900 text-white">
-              <tr>
-                <th className="p-4">Order Number</th>
-                <th className="p-4">Customer</th>
-                <th className="p-4">Status</th>
-                <th className="p-4">Due Date</th>
-                <th className="p-4">Total</th>
-                <th className="p-4">Tracking Code</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {orders?.map((order) => (
-                <tr
-                  key={order.id}
-                  className="border-b border-slate-200"
-                >
-                  
-                  <td className="p-4 font-semibold">
-                    <Link
-                      href={`/orders/${order.id}`}
-                      className="text-blue-700 hover:underline"
-                    >
-                      {order.order_number}
-                    </Link>
-                  </td>
-
-                  <td className="p-4 text-slate-700">
-                    {order.customers?.[0]?.full_name ?? "Unknown"}
-                  </td>
-
-                  <td className="p-4">
-                    <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-800">
-                      {order.status.replaceAll("_", " ")}
-                    </span>
-                  </td>
-
-                  <td className="p-4 text-slate-700">
-                    {order.due_date ?? "Not set"}
-                  </td>
-
-                  <td className="p-4 font-semibold text-slate-900">
-                    ₱{Number(order.total_amount).toLocaleString(
-                      "en-PH",
-                      {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      }
-                    )}
-                  </td>
-
-                  <td className="p-4">
-                    <code className="break-all text-xs text-slate-700">
-                      {order.tracking_code}
-                    </code>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          {!error && orders?.length === 0 && (
-            <div className="p-10 text-center text-slate-500">
-              No orders yet. Create your first sublimation order.
-            </div>
-          )}
-        </div>
-
-        <p className="mt-4 text-sm text-slate-500">
-          Showing the latest 100 orders.
-          Tracking codes are private and should only
-          be given to the corresponding customer.
-        </p>
-      </div>
-    </main>
-  );
+  if (error) console.error("ORDERS ERROR:", error.message);
+  return <AdminShell active="orders" role={profile.role}>
+    <PageHeading eyebrow="Workspace / Orders" title="All orders" description="A clear view of every order, from the first request to the final handoff."><Link href="/orders/new" className="btn-primary">＋ Create order</Link></PageHeading>
+    {created === "1" && <div role="status" className="notice">Order created successfully. Copy the order number and tracking code below to share with the customer.</div>}
+    {error && <div role="alert" className="notice notice--error">Could not load orders. Check your local development terminal for details.</div>}
+    {customersError && <div role="alert" className="notice notice--error">Customer names could not be loaded. Check Supabase customer access and your local terminal.</div>}
+    <section className="panel orders-panel"><div className="orders-toolbar"><h2>Order directory</h2><span>Latest 100 orders</span></div>
+      <div className="table-scroll"><table className="orders-table"><thead><tr><th>Order number</th><th>Customer</th><th>Status</th><th>Due date</th><th>Amount</th><th>Private tracking code</th><th>Details</th></tr></thead>
+      <tbody>{orders?.map(order => { const customer = customersById.get(order.customer_id); return <tr key={order.id}>
+        <td><div className="code-stack"><Link className="table-order-link" href={`/orders/${order.id}`}>{order.order_number}</Link><CopyButton value={order.order_number} label="Copy number" compact /></div></td>
+        <td><span className="customer-name">{customerLabel(customer?.full_name, order.order_number)}</span><span className="customer-phone">{customer?.phone || "No contact number"}</span></td>
+        <td><StatusBadge status={order.status}/></td><td>{order.due_date || "Not set"}</td><td><strong style={{color:"#253c2d"}}>{money(order.total_amount)}</strong></td>
+        <td><div className="code-stack"><code className="order-code-value">{order.tracking_code || "—"}</code>{order.tracking_code && <CopyButton value={order.tracking_code} label="Copy code" compact />}</div></td>
+        <td><Link href={`/orders/${order.id}`} className="small-link">View →</Link></td>
+      </tr>; })}</tbody></table></div>
+      {!error && !orders?.length && <div className="empty-state"><strong>No orders yet</strong><p>Start by adding your first sublimation order.</p><Link href="/orders/new" className="btn-primary">＋ Create first order</Link></div>}
+    </section><p className="muted-note">Tracking codes grant customers access to their order updates. Share each code privately with its intended customer only.</p>
+  </AdminShell>;
 }

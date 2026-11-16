@@ -13,15 +13,15 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CIAGARS SYSTEM",
-  description: "ADMINISTRATION SYSTEM FOR CIAGARS SUBLIMATION",
+  title: "CIAGARS | Studio Admin",
+  description: "CIAGARS sublimation production and order management",
   icons: {
     icon: '/icon.png',
     apple: '/apple-icon.png',
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"

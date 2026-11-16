@@ -1,99 +1,21 @@
-
+import Image from "next/image";
 import { login } from "./actions";
 
-
-type Props = {
-  searchParams: Promise<{ error?: string }>;
+type Props = { searchParams: Promise<{ error?: string }> };
+const errorMessages: Record<string, string> = {
+  missing: "Please enter your email and password.", invalid: "Invalid email or password.",
+  unauthorized: "Your account is not authorized as staff.", profile: "Unable to verify your account permissions. Please contact the administrator.",
 };
-
-export default async function LoginPage({
-  searchParams,
-}: Props) {
+export default async function LoginPage({ searchParams }: Props) {
   const { error } = await searchParams;
-
-  
-  const errorMessages: Record<string, string> = {
-    missing: "Please enter your email and password.",
-    invalid: "Invalid email or password.",
-    unauthorized: "Your account is not authorized as staff.",
-    profile: "Unable to verify your account permissions. Please contact the administrator.",
-  };
-
-  return (
-    <main className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-lg p-8">
-        <div className="text-center mb-8">
-          <div className="text-4xl mb-3">👕</div>
-
-          <h1 className="text-2xl font-bold text-slate-900">
-            Sublimation Admin
-          </h1>
-
-          <p className="text-slate-500 mt-2">
-            Order Management System
-          </p>
-        </div>
-
-        {error && (
-          <p
-            role="alert"
-            className="mb-4 p-3 bg-red-50 text-red-700 rounded-lg text-sm"
-          >
-            {errorMessages[error] ?? "Login failed."}
-          </p>
-        )}
-
-        <form action={login} className="space-y-5">
-          <div>
-            <label
-              htmlFor="email"
-              className="block text-sm font-medium text-slate-700 mb-2"
-            >
-              Email Address
-            </label>
-
-            <input
-              id="email"
-              name="email"
-              type="email"
-              required
-              autoComplete="username"
-              placeholder="Enter your email"
-              className="w-full border border-slate-300 rounded-lg p-3 text-slate-900"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="password"
-              className="block text-sm font-medium text-slate-700 mb-2"
-            >
-              Password
-            </label>
-
-            <input
-              id="password"
-              name="password"
-              type="password"
-              required
-              autoComplete="current-password"
-              placeholder="Enter password"
-              className="w-full border border-slate-300 rounded-lg p-3 text-slate-900"
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 rounded-lg"
-          >
-            Sign In
-          </button>
-        </form>
-
-        <p className="text-center text-xs text-slate-400 mt-8">
-          Authorized personnel only
-        </p>
-      </div>
-    </main>
-  );
+  return <main className="login-page">
+    <section className="login-visual"><div className="login-brand"><Image src="/brand/ciagars-logo.png" alt="CIAGARS" width={190} height={50} priority /></div><div style={{position:"relative",zIndex:1}}><div className="eyebrow" style={{color:"#9fd0a8"}}>CIAGARS STUDIO · OPERATIONS</div><h2>Every order.<br/>Every detail.<br/>In sync.</h2><p>Your production workspace, built to keep the team moving and your customers informed.</p></div><small>ORDER & PRODUCTION MANAGEMENT</small></section>
+    <section className="login-right"><div className="login-card"><div className="eyebrow">Secure employee access</div><h1>Welcome back.</h1><p className="login-intro">Sign in to manage customer orders and track production progress.</p>
+    {error && <div role="alert" className="notice notice--error">{errorMessages[error] ?? "Login failed."}</div>}
+    <form action={login}>
+      <div className="form-field"><label className="form-label" htmlFor="email">Email address</label><input className="form-input" id="email" name="email" type="email" required autoComplete="username" placeholder="you@ciagars.com" /></div>
+      <div className="form-field"><label className="form-label" htmlFor="password">Password</label><input className="form-input" id="password" name="password" type="password" required autoComplete="current-password" placeholder="Enter your password" /></div>
+      <button className="btn-primary" type="submit">Sign in to workspace →</button>
+    </form><p className="login-endnote">Protected workspace · Authorized staff only</p></div></section>
+  </main>;
 }

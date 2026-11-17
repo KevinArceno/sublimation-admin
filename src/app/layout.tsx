@@ -18,13 +18,8 @@ export const metadata: Metadata = {
   description:
     "CIAGARS sublimation production and order management",
   icons: {
-    icon: [
-      {
-        url: "/brand/icon.png",
-        type: "image/png",
-        sizes: "any",
-      },
-    ],
+    icon: "/brand/icon.png?v=2",
+    shortcut: "/brand/icon.png?v=2",
     apple: "/brand/apple-icon.png",
   },
 };

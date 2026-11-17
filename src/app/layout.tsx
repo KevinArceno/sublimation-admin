@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -14,20 +15,23 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "CIAGARS|Admin",
-  description: "CIAGARS sublimation production and order management",
-  icons: {
-    icon: 'src/app/icon.png',
-    apple: 'src/app/apple-icon.png',
-  },
+  description:
+    "CIAGARS sublimation production and order management",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+      </body>
     </html>
   );
 }

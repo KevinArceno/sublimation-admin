@@ -14,9 +14,19 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CIAGARS|Admin",
+  title: "CIAGARS | Admin",
   description:
     "CIAGARS sublimation production and order management",
+  icons: {
+    icon: [
+      {
+        url: "/brand/icon.png",
+        type: "image/png",
+        sizes: "any",
+      },
+    ],
+    apple: "/brand/apple-icon.png",
+  },
 };
 
 export default function RootLayout({
